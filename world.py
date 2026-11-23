@@ -20,6 +20,7 @@ class World:
         self.egg = 0
         self.border_tiles_list = self.border_tiles(self.tiles_list)
         self.farmers = []
+        self.farmers_have_to_move = False
 
     def draw(self):
         """Dessine les tuiles du monde"""

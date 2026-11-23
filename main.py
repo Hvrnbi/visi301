@@ -52,42 +52,51 @@ def main():
                     if player.moving:
                         player.move("right")
 
+                # On gère la création et les actions des fermiers
+                if world.farmers_have_to_move:
+                    farmers_control(world, player, display)
+
+                    for farmer in world.farmers:
+                        farmer.action()
+                    world.farmers_have_to_move = False
+
                 
-            else :
-                if event.type == pygame.JOYAXISMOTION:
-                    if abs(event.value) > 0.2:
-                        msg = f"Axes {event.axis} : {event.value}"
-                        print(msg)
-
-                        if event.axis == 1:
-                            if event.value < 0:
-                                if player.moving:
-                                    player.move("up")
-                                print("haut")
-                            else:
-                                if player.moving:
-                                    player.move("down")
-                                print("bas")
-                        else:
-                            if event.value < 0:
-                                if player.moving:
-                                    player.move("left")
-                                print("gauche")
-                            else:
-                                if player.moving:
-                                    player.move("right")
-                                print("droite")
-
-                elif event.type == pygame.JOYBUTTONDOWN:
-                    msg = f"Bouton {event.button}"
+            elif event.type == pygame.JOYAXISMOTION:
+                if abs(event.value) > 0.2:
+                    msg = f"Axes {event.axis} : {event.value}"
                     print(msg)
- 
+
+                    if event.axis == 1:
+                        if event.value < 0:
+                            if player.moving:
+                                player.move("up")
+                            print("haut")
+                        else:
+                            if player.moving:
+                                player.move("down")
+                            print("bas")
+                    else:
+                        if event.value < 0:
+                            if player.moving:
+                                player.move("left")
+                            print("gauche")
+                        else:
+                            if player.moving:
+                                player.move("right")
+                            print("droite")
 
                 # On gère la création et les actions des fermiers
-                farmers_control(world, player, display)
+                if world.farmers_have_to_move:
+                    farmers_control(world, player, display)
 
-                for farmer in world.farmers:
-                    farmer.action()
+                    for farmer in world.farmers:
+                        farmer.action()
+                    world.farmers_have_to_move = False
+
+            elif event.type == pygame.JOYBUTTONDOWN:
+                msg = f"Bouton {event.button}"
+                print(msg)
+ 
             
             # Fermeture du jeup
             if event.type == QUIT:

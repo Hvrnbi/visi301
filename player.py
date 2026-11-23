@@ -32,9 +32,12 @@ class Player:
     def move(self, direction: str):
         """Modifie les coordonnées x et y du joueur en fonction de la direction donnée"""
         really_move = True
+        current_tile = self.find_current_tile()
+        nest_x = self.world.tiles_list[0].x
+        nest_y = self.world.tiles_list[0].y
 
         if direction == "up":
-            if self.y - self.world.gap - self.world.tile_height >= self.world.top_border:   # Il faut que ça soit supérieur parce que les coos descendent 
+            if self.y - self.world.gap - self.world.tile_height >= self.world.top_border and (not abs(self.y - self.world.gap - self.world.tile_height - nest_y) < 6 or not (self.x == nest_x)):   # Il faut que ça soit supérieur parce que les coos descendent 
                 self.y -= self.world.gap + self.world.tile_height
                 self.next_move = "up"
                 if self.picture == PLAYER_LD:
@@ -50,7 +53,7 @@ class Player:
                 really_move = False
 
         elif direction == "down":
-            if self.y + self.world.gap + self.world.tile_height <= self.world.bottom_border:    # Inversement ici
+            if self.y + self.world.gap + self.world.tile_height <= self.world.bottom_border and (not abs(self.y + self.world.gap + self.world.tile_height - nest_y) < 6 or not (self.x == nest_x)):    # Inversement ici
                 self.y += self.world.gap + self.world.tile_height
                 self.next_move = "down"
                 if self.picture == PLAYER_LU:
@@ -66,7 +69,7 @@ class Player:
                 really_move = False
 
         elif direction == "left":
-            if self.x - self.world.gap - 3 * self.world.tile_width // 4 >= self.world.left_border:
+            if self.x - self.world.gap - 3 * self.world.tile_width // 4 >= self.world.left_border and (((self.next_move == "up" and not abs(self.y - self.world.gap // 2 - self.world.tile_height // 2 - nest_y) < 6) or (self.next_move == "down" and not abs(self.y + self.world.gap // 2 + self.world.tile_height // 2 - nest_y) < 6) ) or not abs(self.x - self.world.gap - 3 * self.world.tile_width // 4 - nest_x) < 6):
                 if self.next_move == "up":
                     if self.y - self.world.gap // 2 - self.world.tile_height // 2 >= self.world.top_border:
                         self.x -= self.world.gap + 3 * self.world.tile_width // 4
@@ -102,7 +105,7 @@ class Player:
                 really_move = False
 
         elif direction == "right":
-            if self.x + self.world.gap + 3 * self.world.tile_width // 4 <= self.world.right_border:
+            if self.x + self.world.gap + 3 * self.world.tile_width // 4 <= self.world.right_border and (((self.next_move == "up" and not abs(self.y - self.world.gap // 2 - self.world.tile_height // 2 - nest_y) < 6) or (self.next_move == "down" and not abs(self.y + self.world.gap // 2 + self.world.tile_height // 2 - nest_y) < 6) ) or not abs(self.x + self.world.gap + 3 * self.world.tile_width // 4 - nest_x) < 6):
                 if self.next_move == "up":
                     if self.y - self.world.gap // 2 - self.world.tile_height // 2 >= self.world.top_border:
                         self.x += self.world.gap + 3 * self.world.tile_width // 4
@@ -138,8 +141,12 @@ class Player:
                 really_move = False
         
         if really_move:
+            tile = self.find_current_tile()
+            self.x = tile.x
+            self.y = tile.y
             self.handle_egg()
             self.pos_history.append((self.x, self.y))
+            self.world.farmers_have_to_move = True
 
 
     def find_current_tile(self):
@@ -205,3 +212,10 @@ class Player:
             self.piou_piou_number += 1
         elif self.world.egg != 0:
             self.world.egg += 1
+
+
+
+# TODO
+
+# Gérer les farmes à chaque vois qu'il y a un vrai move, sinon ça peut être le bazar
+

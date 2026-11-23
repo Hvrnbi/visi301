@@ -154,7 +154,9 @@ class Farmer:
             self.change_destination()
             self.x, self.y = self.next_tuile()
             self.neighbors_list = self.neighbors(self.x, self.y, self.world)
-            self.find_current_tile()
+            tile = self.find_current_tile()
+            self.x = tile.x
+            self.y = tile.y
             self.disappear()
 
             if self.collision():
