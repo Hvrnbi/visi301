@@ -18,13 +18,17 @@ class Player:
         self.last_tile = self.find_current_tile()
         self.pos_history = [(self.x, self.y)]
         self.piou_piou_number = 0
+        self.big_piou_piou_number = 0
 
     def draw(self):
         """Affiche le joueur"""
         image = pygame.transform.scale(self.picture, (self.world.tile_width, self.world.tile_height))
         self.display.blit(image, (self.x - self.world.tile_width // 2, self.y - self.world.tile_height // 2))  #la valeur ici est arbitraire mais marche. elle est la pour centrer l'affichage du joueur sur une tuile, a changer dans le futur
         # On dessine tous les poussins
-        for i in range(2, self.piou_piou_number + 2):
+        for i in range(2, self.big_piou_piou_number + 2):
+            bigpioumage = pygame.transform.scale(PIOU_PIOU_COSTAUD, (self.world.tile_width, self.world.tile_height))
+            self.display.blit(bigpioumage, (self.pos_history[-i][0] - self.world.tile_width // 2, self.pos_history[-i][1] - self.world.tile_height // 2))
+        for i in range(self.big_piou_piou_number + 2, self.piou_piou_number + 2):
             pioumage = pygame.transform.scale(PIOU_PIOU, (self.world.tile_width, self.world.tile_height))
             self.display.blit(pioumage, (self.pos_history[-i][0] - self.world.tile_width // 2, self.pos_history[-i][1] - self.world.tile_height // 2))
         
@@ -32,6 +36,7 @@ class Player:
     def move(self, direction: str):
         """Modifie les coordonnées x et y du joueur en fonction de la direction donnée"""
         really_move = True
+
         current_tile = self.find_current_tile()
         nest_x = self.world.tiles_list[0].x
         nest_y = self.world.tiles_list[0].y
@@ -39,32 +44,40 @@ class Player:
         if direction == "up":
             if self.y - self.world.gap - self.world.tile_height >= self.world.top_border and (not abs(self.y - self.world.gap - self.world.tile_height - nest_y) < 6 or not (self.x == nest_x)):   # Il faut que ça soit supérieur parce que les coos descendent 
                 self.y -= self.world.gap + self.world.tile_height
-                self.next_move = "up"
-                if self.picture == PLAYER_LD:
-                    self.picture = PLAYER_LU
-                elif self.picture == PLAYER_RD:
-                    self.picture = PLAYER_RU
+                tile = self.find_current_tile()
+                self.x = tile.x
+                self.y = tile.y
                 # Si un poussin est déjà là
                 if self.piou_piou_number > 1:
                     if (self.x, self.y) in self.pos_history[-self.piou_piou_number:]:
                         really_move = False
-                        self.move("up")
+                        self.y += self.world.gap + self.world.tile_height
+                if really_move:
+                    self.next_move = "up"
+                    if self.picture == PLAYER_LD:
+                        self.picture = PLAYER_LU
+                    elif self.picture == PLAYER_RD:
+                        self.picture = PLAYER_RU
             else:
                 really_move = False
 
         elif direction == "down":
             if self.y + self.world.gap + self.world.tile_height <= self.world.bottom_border and (not abs(self.y + self.world.gap + self.world.tile_height - nest_y) < 6 or not (self.x == nest_x)):    # Inversement ici
                 self.y += self.world.gap + self.world.tile_height
-                self.next_move = "down"
-                if self.picture == PLAYER_LU:
-                    self.picture = PLAYER_LD
-                elif self.picture == PLAYER_RU:
-                    self.picture = PLAYER_RD
+                tile = self.find_current_tile()
+                self.x = tile.x
+                self.y = tile.y
                 # Si un poussin est déjà là
                 if self.piou_piou_number > 1:
                     if (self.x, self.y) in self.pos_history[-self.piou_piou_number:]:
                         really_move = False
-                        self.move("down")
+                        self.y -= self.world.gap + self.world.tile_height
+                if really_move:
+                    self.next_move = "down"
+                    if self.picture == PLAYER_LU:
+                        self.picture = PLAYER_LD
+                    elif self.picture == PLAYER_RU:
+                        self.picture = PLAYER_RD
             else:
                 really_move = False
 
@@ -74,13 +87,19 @@ class Player:
                     if self.y - self.world.gap // 2 - self.world.tile_height // 2 >= self.world.top_border:
                         self.x -= self.world.gap + 3 * self.world.tile_width // 4
                         self.y -= self.world.gap // 2 + self.world.tile_height // 2
-                        self.next_move = "down"
-                        self.picture = PLAYER_LD
+                        tile = self.find_current_tile()
+                        self.x = tile.x
+                        self.y = tile.y
                         # Si un poussin est déjà là
                         if self.piou_piou_number > 1:
                             if (self.x, self.y) in self.pos_history[-self.piou_piou_number:]:
                                 really_move = False
-                                self.move("left")
+                                self.x += self.world.gap + 3 * self.world.tile_width // 4
+                                self.y += self.world.gap // 2 + self.world.tile_height // 2
+                        if really_move:
+                            self.next_move = "down"
+                            self.picture = PLAYER_LD
+                        
                     else:
                         self.next_move = "down"
                         self.move("left")
@@ -90,13 +109,19 @@ class Player:
                     if self.y + self.world.gap // 2 + self.world.tile_height // 2 <= self.world.bottom_border:
                         self.x -= self.world.gap + 3 * self.world.tile_width // 4
                         self.y += self.world.gap // 2 + self.world.tile_height // 2
-                        self.next_move = "up"
-                        self.picture = PLAYER_LU
+                        tile = self.find_current_tile()
+                        self.x = tile.x
+                        self.y = tile.y
                         # Si un poussin est déjà là
                         if self.piou_piou_number > 1:
                             if (self.x, self.y) in self.pos_history[-self.piou_piou_number:]:
                                 really_move = False
-                                self.move("left")
+                                self.x += self.world.gap + 3 * self.world.tile_width // 4
+                                self.y -= self.world.gap // 2 + self.world.tile_height // 2
+                        if really_move:
+                            self.next_move = "up"
+                            self.picture = PLAYER_LU
+                        
                     else:
                         self.next_move = "up"
                         self.move("left")
@@ -110,13 +135,19 @@ class Player:
                     if self.y - self.world.gap // 2 - self.world.tile_height // 2 >= self.world.top_border:
                         self.x += self.world.gap + 3 * self.world.tile_width // 4
                         self.y -= self.world.gap // 2 + self.world.tile_height // 2
-                        self.next_move = "down"
-                        self.picture = PLAYER_RD
+                        tile = self.find_current_tile()
+                        self.x = tile.x
+                        self.y = tile.y
                         # Si un poussin est déjà là
                         if self.piou_piou_number > 1:
                             if (self.x, self.y) in self.pos_history[-self.piou_piou_number:]:
                                 really_move = False
-                                self.move("right")
+                                self.x -= self.world.gap + 3 * self.world.tile_width // 4
+                                self.y += self.world.gap // 2 + self.world.tile_height // 2
+                        if really_move:
+                            self.next_move = "down"
+                            self.picture = PLAYER_RD
+                        
                     else:
                         self.next_move = "down"
                         self.move("right")
@@ -126,13 +157,19 @@ class Player:
                     if self.y + self.world.gap // 2 + self.world.tile_height // 2 <= self.world.bottom_border:
                         self.x += self.world.gap + 3 * self.world.tile_width // 4
                         self.y += self.world.gap // 2 + self.world.tile_height // 2
-                        self.next_move = "up"
-                        self.picture = PLAYER_RU
+                        tile = self.find_current_tile()
+                        self.x = tile.x
+                        self.y = tile.y
                         # Si au moins deux poussins sont là
                         if self.piou_piou_number > 1:
                             if (self.x, self.y) in self.pos_history[-self.piou_piou_number:]:
                                 really_move = False
-                                self.move("right")
+                                self.x -= self.world.gap + 3 * self.world.tile_width // 4
+                                self.y -= self.world.gap // 2 + self.world.tile_height // 2
+                        if really_move:
+                            self.next_move = "up"
+                            self.picture = PLAYER_RU
+                        
                     else:
                         self.next_move = "up"
                         self.move("right")
@@ -185,6 +222,9 @@ class Player:
             self.world.egg = 1
             self.world.tiles_list[0].tiletype = "egg1"
             self.world.have_egg = True
+        else:
+            if self.big_piou_piou_number < self.piou_piou_number:
+                self.big_piou_piou_number += 1
 
 
     def handle_egg(self):

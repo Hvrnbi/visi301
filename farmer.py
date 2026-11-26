@@ -165,10 +165,10 @@ class Farmer:
 
     def collision(self) -> bool:
         """Renvoie True si le fermier va se faire picorer les jambes, False sinon"""            
-        if self.player.piou_piou_number == 0:
+        if self.player.big_piou_piou_number == 0:
             return (self.player.x, self.player.y) in [(self.x, self.y), self.next_tuile()]
         else:
-            return (self.x, self.y) in self.player.pos_history[-(self.player.piou_piou_number + 1):] or self.next_tuile() in self.player.pos_history[-(self.player.piou_piou_number + 1):]
+            return (self.x, self.y) in self.player.pos_history[-(self.player.big_piou_piou_number + 1):] or self.next_tuile() in self.player.pos_history[-(self.player.big_piou_piou_number + 1):]
 
     def closest_neighbor(self, x: int, y: int, destination: dict) -> tuple:
         """Renvoie la tuile voisine qui est la plus proche de la destination"""
