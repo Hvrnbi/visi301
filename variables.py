@@ -1,6 +1,9 @@
 from pygame import image
 from os import path
 
+# SPAWN_PLEIN_DE_POUSSINS
+MODE_CHEAT = False
+
 # taille de la fenêtre
 WINDOW_WIDTH = 1920
 WINDOW_HEIGHT = 1080

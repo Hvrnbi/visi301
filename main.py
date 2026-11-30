@@ -14,8 +14,10 @@ def main():
     ### Initialmisation ###
     pygame.init()   # La fonction secrète, on sait pas ce qu'elle fait mais elle doit être là
     pygame.joystick.init()
-    joy = pygame.joystick.Joystick(0)
-    joy.init()  
+    if pygame.joystick.Joystick.__sizeof__() != 56:
+        print(pygame.joystick.Joystick.__sizeof__())
+        joy = pygame.joystick.Joystick(0)
+        joy.init()  
 
     display = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT)) # Taille de la fenêtre
 
@@ -132,4 +134,4 @@ main()
 # TODO Condition de défaite : bloqué, vérifier si dans les derniers mouvements le joueur bouge et si ce n'est pas le cas, si il a essayé toutes les touches
 # TODO Améliorer les collisions joueur fermier quand le fermier vérifie si le joueur est sur les tuiles devant lui dans des résolutions bizarres -> si possible trouver un moyen de find la next tuile précisément
 # TODO Condition de victoire : encercler le fermier de poussins costauds -> vérifier si dans toutes les cases autour de lui (on les connait) il n'y a que des poussins costauds
-
+# TODO gérer trous où on peut pas passer pousins

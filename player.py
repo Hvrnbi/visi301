@@ -206,6 +206,10 @@ class Player:
         """L'action de ce tour"""
         tile = self.find_current_tile()
         if (tile.x, tile.y) != (self.last_tile.x, self.last_tile.y):
+            # Spawn des poussins costauds si cheat mode actif
+            if MODE_CHEAT and self.piou_piou_number < 6:
+                self.piou_piou_number += 1
+                self.big_piou_piou_number += 1
             if tile.tiletype == "seed":
                 self.moving = False
                 self.seed()
@@ -254,8 +258,4 @@ class Player:
             self.world.egg += 1
 
 
-
-# TODO
-
-# Gérer les farmes à chaque vois qu'il y a un vrai move, sinon ça peut être le bazar
 
