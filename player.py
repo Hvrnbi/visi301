@@ -18,6 +18,7 @@ class Player:
         self.last_tile = self.find_current_tile()
         self.pos_history = [(self.x, self.y)]
         self.piou_piou_number = 0
+        self.big_piou_piou_number = 0
 
     def draw(self):
         """Affiche le joueur"""
@@ -178,6 +179,11 @@ class Player:
             self.world.egg = 1
             self.world.tiles_list[0].tiletype = "egg1"
             self.world.have_egg = True
+        elif self.world.egg != 0 and self.piou_piou_number > self.big_piou_piou_number:
+            self.big_piou_piou_number += 1
+            
+
+
 
 
     def handle_egg(self):
@@ -205,3 +211,26 @@ class Player:
             self.piou_piou_number += 1
         elif self.world.egg != 0:
             self.world.egg += 1
+
+
+
+
+    def position_test_IA(self):
+        """fonction test pour trouver la tuile courante et implémenter un jeu d'entrainement pour l'IA"""
+        print("le joueur est à :", self.x, self.y)
+
+
+    def position_test_IA_tuile(self):
+        """fonction test pour trouver la tuile courante et implémenter un jeu d'entrainement pour l'IA"""
+        found = False
+        i = 0
+        while not found and i < len(self.world.pos_list):
+            if self.x - 8 < self.world.pos_list[i]["x"] < self.x + 8 and self.y - 8 < self.world.pos_list[i]["y"] < self.y + 8 :
+                found = True
+            else:
+                i += 1
+
+        if found:
+            print("TUILE JOUEUR| ", i)
+        else:
+            print("Aucune tuile trouvée")

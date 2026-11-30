@@ -3,6 +3,7 @@ from tiles import *
 from variables import *
 from world import World
 from player import Player
+import math
 
 def create_farmer(world, display, player):
     """Crée un fermier sur une tuile au bord de la map"""
@@ -12,7 +13,7 @@ def create_farmer(world, display, player):
 
 def farmers_control(world, player, display):
     """Permet de controler l'apparition des fermiers, et de moduler leur nombre, ainsi que le moment ou ils apparraissent.
-       On peut maintenant créer des vagues de fermiers en fonction du nombre de poussins"""
+       On peut maintenant créer des vagues de fermiers en fonction du nombre de poussins
     if player.piou_piou_number in [0, 1, 2]:
         if world.egg == 4:
             world.farmers.append(create_farmer(world, display, player))
@@ -26,9 +27,11 @@ def farmers_control(world, player, display):
             world.farmers.append(create_farmer(world, display, player))
         if world.egg == 9:
             world.farmers.append(create_farmer(world, display, player))
+    """
+    if world.egg == 4:
+        world.farmers.append(create_farmer(world, display, player))
 
-
-
+        
 class Farmer:
     def __init__(self, x: int, y: int, world: World, display: pygame.display, player: Player):
         """Un fermier, avec ses coordonnées (x, y)"""
@@ -215,9 +218,46 @@ class Farmer:
         if way:
             way.pop(-1)
         return way
+
         
     def draw_path(self):
         """Va afficher le chemin d'un fermier"""
         image = pygame.transform.scale(PATH_TILES[self.numero % len(PATH_TILES)], (self.world.tile_width, self.world.tile_height))
         for x, y in self.future_path():
             self.display.blit(image, (x - self.world.tile_width // 2, y - self.world.tile_height // 2))
+
+    def player_distance(self, farmer):
+        """Renvoie la distance entre le fermier et le joueur"""
+        return math.sqrt((self.x - farmer.x)**2 + (self.y - farmer.y)**2)
+    
+    def direction_escape_player(self, farmer):
+        """Renvoie la direction qu'il faut pour s'éloigner du fermier"""
+        dist_x = self.x - farmer.x
+        dist_y = self.y - farmer.y
+
+        if dist_x == 0:
+            if dist_y > 0:
+                y_direction = "bottom"
+            else:
+                y_direction = "top"
+        if dist_x < 0:
+            if dist_y > 0:
+                x_direction = "left"
+                y_direction = "bottom"
+            else:
+                x_direction = "left"
+                y_direction = "top"
+        else:
+            if dist_y > 0:
+                x_direction = "right"
+                y_direction = "bottom"
+            else:
+                x_direction = "right"
+                y_direction = "top"
+
+        return (x_direction, y_direction)
+    
+    def tile_for_direction(self, direction):
+        """Prend un tuple direction (x, y) pour échapper au joueur et va renvoyer la tuile correspondante à cette direction"""
+        if direction == ("left", "top"):
+            pass

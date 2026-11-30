@@ -20,6 +20,8 @@ class World:
         self.egg = 0
         self.border_tiles_list = self.border_tiles(self.tiles_list)
         self.farmers = []
+        self.state = "menu"
+        self.buttons_list = []
 
     def draw(self):
         """Dessine les tuiles du monde"""

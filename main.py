@@ -4,12 +4,17 @@ from world import World
 from variables import *
 from player import *
 from farmer import *
+from button import *
+
 
 
 # Fonctions
 
 def main():
     """La fonction pricipale"""
+
+    ### Menu du jeu
+
 
     ### Initialmisation ###
     pygame.init()   # La fonction secrète, on sait pas ce qu'elle fait mais elle doit être là
@@ -18,14 +23,23 @@ def main():
 
     pygame.display.set_caption("VISI301")   # Nom de la fenêtre, à changer à la fin TODO
 
-    # Horloge du jeu
-    clock = pygame.time.Clock()
-
     # Création du monde
     world = World(display, NB_COL, NB_ROW, GAP)
 
+    ### Création du menu
+
+    font = pygame.font.Font(None, 80)
+    titre = font.render("The Chick Parade", True, (255,  255, 255))
+    titre_rectangle = titre.get_rect()
+    titre_rectangle.center = (WINDOW_WIDTH//2, WINDOW_HEIGHT//4)
+
+    play_button = Button(WINDOW_WIDTH//7, WINDOW_HEIGHT//12, WINDOW_WIDTH//2 - (WINDOW_WIDTH//14), WINDOW_HEIGHT//2 - (WINDOW_HEIGHT//24), "Jouer", display, world)           #WINDOW_WIDTH = 1920 WINDOW_HEIGHT = 1080
+    # Horloge du jeu
+    clock = pygame.time.Clock()
+
     player = Player(world.pos_list[1]["x"], world.pos_list[1]["y"], world, display) # On initialise le joueur sur la première tuile en dessous du nid
-    
+
+    compteur = 0        # initialisation d'un compteur de situation d'entrainement pour l'IA
 
     ### Boucle principale ###
     while True:
@@ -33,77 +47,59 @@ def main():
         # On gère les évènements
         for event in pygame.event.get():
 
-            # On gère les touches
-            if event.type == pygame.KEYDOWN:
+            if world.state == "menu":
+                play_button.clicked(event)
 
-                if event.key == pygame.K_z or event.key == pygame.K_UP:
-                    if player.moving:
-                        player.move("up")
+            elif world.state == "jeu":
 
-                elif event.key == pygame.K_s or event.key == pygame.K_DOWN:
-                    if player.moving:
-                        player.move("down")
+                # On gère les touches
+                if event.type == pygame.KEYDOWN:
 
-                elif event.key == pygame.K_q or event.key == pygame.K_LEFT:
-                    if player.moving:
-                        player.move("left")
+                    if event.key == pygame.K_z:
+                        if player.moving:
+                            player.move("up")
 
-                elif event.key == pygame.K_d or event.key == pygame.K_RIGHT:
-                    if player.moving:
-                        player.move("right")
+                    elif event.key == pygame.K_s:
+                        if player.moving:
+                            player.move("down")
 
-                
-            else :
-                if event.type == pygame.JOYAXISMOTION:
-                    if abs(event.value) > 0.2:
-                        msg = f"Axes {event.axis} : {event.value}"
-                        print(msg)
+                    elif event.key == pygame.K_q:
+                        if player.moving:
+                            player.move("left")
 
-                        if event.axis == 1:
-                            if event.value < 0:
-                                if player.moving:
-                                    player.move("up")
-                                print("haut")
-                            else:
-                                if player.moving:
-                                    player.move("down")
-                                print("bas")
-                        else:
-                            if event.value < 0:
-                                if player.moving:
-                                    player.move("left")
-                                print("gauche")
-                            else:
-                                if player.moving:
-                                    player.move("right")
-                                print("droite")
+                    elif event.key == pygame.K_d:
+                        if player.moving:
+                            player.move("right")
 
-                elif event.type == pygame.JOYBUTTONDOWN:
-                    msg = f"Bouton {event.button}"
-                    print(msg)
- 
+                    
+                    # On gère la création et les actions des fermiers
+                    farmers_control(world, player, display)
 
-                # On gère la création et les actions des fermiers
-                farmers_control(world, player, display)
+                    for farmer in world.farmers:
+                        farmer.action()
 
-                for farmer in world.farmers:
-                    farmer.action()
-            
             # Fermeture du jeup
             if event.type == QUIT:
                 pygame.quit()
+
                 sys.exit()
 
         # À chaque tick on fait ce qu'il y a là
         display.fill(BACKGROUND_COLOR)
-        world.draw()
-        for farmer in world.farmers:
-            farmer.draw_path()
-        player.draw()
-        player.action()
-        for farmer in world.farmers:
-            farmer.draw()
+        if world.state == "menu":
+            image = pygame.transform.scale(BACKGROUND_MENU, (WINDOW_WIDTH, WINDOW_HEIGHT))      
+            display.blit(image, (0, 0))  
+            play_button.draw(display)
+            display.blit(titre, titre_rectangle)
 
+        elif world.state == "jeu":
+            world.draw()
+            for farmer in world.farmers:
+                farmer.draw_path()
+            player.draw()
+            player.action()
+            for farmer in world.farmers:
+                farmer.draw()
         pygame.display.update()
         clock.tick(FPS)
 

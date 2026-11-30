@@ -42,6 +42,7 @@ PIOU_PIOU = image.load(path.join("images/piou-piou.png"))
 
 FARMER = image.load(path.join("images/farmer.png"))
 
+BACKGROUND_MENU = image.load(path.join("images/BACKGROUND.png"))
 # tuile de base pour le personnage
 ORIGIN = 0
 
