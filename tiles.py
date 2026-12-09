@@ -33,4 +33,3 @@ class Tile:
         self.display.blit(image, (self.x - self.width // 2, self.y - self.height // 2))
 
         
-        

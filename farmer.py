@@ -56,8 +56,6 @@ class Farmer:
             self.display.blit(image, (self.x - self.world.tile_width // 2, self.y - self.world.tile_height // 2))  
             self.tuile_traversees += 1
 
-
-
     def neighbors(self, x: int, y: int, world: World) -> list:
         """Prend la position d'une tuile ((x, y), qui n'est pas son centre), et renvoie la position des tuiles adjacentess dans une liste"""
         x_centre = x
@@ -80,27 +78,6 @@ class Farmer:
         res.append(right_bottom_tile)
         
         return res
-
-    def next_tuile(self) -> tuple:
-            """Prend la tuile à atteindre et renvoie les coordonnées de la tuile sur laquelle le fermier doit aller pour s'en rapprocher le plus"""
-            res = (0, 0)
-            x_nest = self.destination["x"]
-            y_nest = self.destination["y"]
-    
-            min = WINDOW_WIDTH ** 2 * 2
-            for tuile in self.neighbors_list:
-                x, y = tuile   
-    
-                x = abs(x - x_nest)
-                y = abs(y - y_nest)
-    
-                hypo = x ** 2 + y ** 2
-    
-                if min > hypo :
-                    min = hypo
-                    res = tuile
-
-            return(res)
 
     def find_current_tile(self):
         """Renvoie la tuile sur laquelle se trouve le fermier"""
@@ -178,19 +155,31 @@ class Farmer:
 
         for tuile in self.neighbors(x, y, self.world):
             nx, ny = tuile
-            dx = nx - destination["x"]
-            dy = ny - destination["y"]
-            distance = dx ** 2 + dy ** 2
 
-            if distance_min > distance:
-                distance_min = distance
-                res = tuile
+            if self.tile_exists(nx, ny):
+                dx = nx - destination["x"]
+                dy = ny - destination["y"]
+                distance = dx ** 2 + dy ** 2
+
+                if distance_min > distance:
+                    distance_min = distance
+                    res = tuile
 
         return res
 
     def next_tuile(self) -> tuple:
-        """Renvoie les coordonnées sur lesquelles le fermier doit aller pour se rapprocher le plus de sa destination"""
-        return self.closest_neighbor(self.x, self.y, self.destination)
+        """Renvoie les coordonnées sur lesquelles le fermier doit aller pour se rapprocher le plus de sa destination, ou doit aller pour échapper au joueur"""
+        distance = self.player_distance(self.player)
+
+        if distance < 2 * self.world.tile_width:
+
+            direction = self.direction_escape_player(self.player)
+            tile = self.tile_for_direction(direction)
+            res = tile
+        else:
+            res = self.closest_neighbor(self.x, self.y, self.destination)
+
+        return res
     
     def same_position(self, x: int, y: int, tile: dict) -> bool:
         """Renvoie True si la position (x, y) est sur la tuile en paramètre"""
@@ -226,38 +215,67 @@ class Farmer:
         for x, y in self.future_path():
             self.display.blit(image, (x - self.world.tile_width // 2, y - self.world.tile_height // 2))
 
-    def player_distance(self, farmer):
+    def player_distance(self, player):
         """Renvoie la distance entre le fermier et le joueur"""
-        return math.sqrt((self.x - farmer.x)**2 + (self.y - farmer.y)**2)
+        return math.sqrt((self.x - player.x)**2 + (self.y - player.y)**2)
     
-    def direction_escape_player(self, farmer):
+    def direction_escape_player(self, player):
         """Renvoie la direction qu'il faut pour s'éloigner du fermier"""
-        dist_x = self.x - farmer.x
-        dist_y = self.y - farmer.y
+        dist_x = self.x - player.x
+        dist_y = self.y - player.y
 
-        if dist_x == 0:
-            if dist_y > 0:
-                y_direction = "bottom"
-            else:
-                y_direction = "top"
         if dist_x < 0:
-            if dist_y > 0:
-                x_direction = "left"
-                y_direction = "bottom"
-            else:
-                x_direction = "left"
-                y_direction = "top"
+            x_direction = "left"
+        elif 0 < dist_x :
+            x_direction = "right"
         else:
-            if dist_y > 0:
-                x_direction = "right"
-                y_direction = "bottom"
-            else:
-                x_direction = "right"
-                y_direction = "top"
+            x_direction = None
+
+        if dist_y < 0:
+            y_direction = "top"
+        elif 0 < dist_y :
+            y_direction = "bottom"
+        else:
+            y_direction = None
 
         return (x_direction, y_direction)
     
     def tile_for_direction(self, direction):
         """Prend un tuple direction (x, y) pour échapper au joueur et va renvoyer la tuile correspondante à cette direction"""
         if direction == ("left", "top"):
-            pass
+            res = self.neighbors_list[2]
+
+        elif direction == ("left", "bottom"):
+            res = self.neighbors_list[3]
+
+        elif direction == ("right", "top"):
+            res = self.neighbors_list[4]
+
+        elif direction == ("right", "bottom"):
+            res = self.neighbors_list[5]
+
+        elif direction == (None, "top"):
+            res = self.neighbors_list[0]
+
+        elif direction == (None, "bottom"):
+            res = self.neighbors_list[1]
+
+        elif direction == ("left", None):
+            res = self.neighbors_list[2]
+
+        elif direction == ("right", None):
+            res = self.neighbors_list[4]
+
+        else:
+            #Pour éviter que le fermier fasse afficher des bugs inutilement
+            res = (self.x, self.y) 
+
+        return res
+
+    def tile_exists(self, x, y):
+        """Vérifie si une position est une tuile sur le jeu (pour palier au problème de find_current_tile)"""
+        res = False
+        for tile in self.world.pos_list:
+            if abs(x - tile["x"]) < 8 and abs(y - tile["y"]) < 8:
+                res = True
+        return res

@@ -100,6 +100,7 @@ def main():
             player.action()
             for farmer in world.farmers:
                 farmer.draw()
+                
         pygame.display.update()
         clock.tick(FPS)
 
