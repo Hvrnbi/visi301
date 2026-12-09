@@ -1,6 +1,9 @@
 from pygame import image
 from os import path
 
+# SPAWN_PLEIN_DE_POUSSINS
+MODE_CHEAT = False
+
 # taille de la fenêtre
 WINDOW_WIDTH = 1920
 WINDOW_HEIGHT = 1080
@@ -39,6 +42,7 @@ PLAYER_LU = image.load(path.join("images/player-lu.png"))
 PLAYER_LD = image.load(path.join("images/player-ld.png"))
 
 PIOU_PIOU = image.load(path.join("images/piou-piou.png"))
+PIOU_PIOU_COSTAUD = image.load(path.join("images/big-piou-piou.png"))
 
 FARMER = image.load(path.join("images/farmer.png"))
 

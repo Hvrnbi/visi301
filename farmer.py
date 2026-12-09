@@ -48,6 +48,7 @@ class Farmer:
         self.player = player
         self.numero = len(world.farmers)
         self.color = FARMER_COLOR[self.numero % len(FARMER_COLOR)]
+        self.fear_time = 0
 
     def draw(self):
         """Affiche le fermier"""
@@ -107,8 +108,11 @@ class Farmer:
     def is_at_origin(self) -> bool:
             """Renvoie True si le fermier est au nidn False sinon"""
             res = False
-            if {"x": self.find_current_tile().x, "y":self.find_current_tile().y} == self.origin:
-                res = True
+            if (self.find_current_tile()):
+                if {"x": self.find_current_tile().x, "y":self.find_current_tile().y} == self.origin:
+                    res = True
+            else:
+                self.alive = False
             return res
 
     def change_destination(self) -> None:
@@ -171,13 +175,19 @@ class Farmer:
         """Renvoie les coordonnées sur lesquelles le fermier doit aller pour se rapprocher le plus de sa destination, ou doit aller pour échapper au joueur"""
         distance = self.player_distance(self.player)
 
-        if distance < 2 * self.world.tile_width:
-
-            direction = self.direction_escape_player(self.player)
-            tile = self.tile_for_direction(direction)
-            res = tile
-        else:
+    
+        if self.fear_time >= 200:
             res = self.closest_neighbor(self.x, self.y, self.destination)
+        else :
+            if distance < 2 * self.world.tile_width:
+                direction = self.direction_escape_player(self.player)
+                tile = self.tile_for_direction(direction)
+                res = tile
+                self.fear_time += 1
+                if not self.tile_exists(tile[0], tile[1]):
+                    self.alive = False
+            else:
+                res = self.closest_neighbor(self.x, self.y, self.destination)
 
         return res
     

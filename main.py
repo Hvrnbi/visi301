@@ -18,6 +18,11 @@ def main():
 
     ### Initialmisation ###
     pygame.init()   # La fonction secrète, on sait pas ce qu'elle fait mais elle doit être là
+    pygame.joystick.init()
+    if pygame.joystick.Joystick.__sizeof__() != 56:
+        print(pygame.joystick.Joystick.__sizeof__())
+        joy = pygame.joystick.Joystick(0)
+        joy.init()  
 
     display = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT)) # Taille de la fenêtre
 
@@ -73,15 +78,53 @@ def main():
 
                     
                     # On gère la création et les actions des fermiers
-                    farmers_control(world, player, display)
+                    if world.farmers_have_to_move:
+                        farmers_control(world, player, display)
 
-                    for farmer in world.farmers:
-                        farmer.action()
+                        for farmer in world.farmers:
+                            farmer.action()
+                        world.farmers_have_to_move = False
+
+                elif event.type == pygame.JOYAXISMOTION:
+                    if abs(event.value) > 0.2:
+                        msg = f"Axes {event.axis} : {event.value}"
+                        print(msg)
+
+                        if event.axis == 1:
+                            if event.value < 0:
+                                if player.moving:
+                                    player.move("up")
+                                print("haut")
+                            else:
+                                if player.moving:
+                                    player.move("down")
+                                print("bas")
+                        else:
+                            if event.value < 0:
+                                if player.moving:
+                                    player.move("left")
+                                print("gauche")
+                            else:
+                                if player.moving:
+                                    player.move("right")
+                                print("droite")
+
+                    # On gère la création et les actions des fermiers
+                    if world.farmers_have_to_move:
+                        farmers_control(world, player, display)
+
+                        for farmer in world.farmers:
+                            farmer.action()
+                        world.farmers_have_to_move = False
+
+                elif event.type == pygame.JOYBUTTONDOWN:
+                    msg = f"Bouton {event.button}"
+                    print(msg)
+
 
             # Fermeture du jeup
             if event.type == QUIT:
                 pygame.quit()
-
                 sys.exit()
 
         # À chaque tick on fait ce qu'il y a là
@@ -111,3 +154,9 @@ def main():
 
 # On lance la fonction principale
 main()
+
+
+# TODO Condition de défaite : bloqué, vérifier si dans les derniers mouvements le joueur bouge et si ce n'est pas le cas, si il a essayé toutes les touches
+# TODO Améliorer les collisions joueur fermier quand le fermier vérifie si le joueur est sur les tuiles devant lui dans des résolutions bizarres -> si possible trouver un moyen de find la next tuile précisément
+# TODO Condition de victoire : encercler le fermier de poussins costauds -> vérifier si dans toutes les cases autour de lui (on les connait) il n'y a que des poussins costauds
+# TODO gérer trous où on peut pas passer pousins
