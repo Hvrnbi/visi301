@@ -25,10 +25,10 @@ class Button:
         text_rect = text_surface.get_rect(center=self.rect.center)
         display.blit(text_surface, text_rect)
 
-    def clicked(self, event):
+    def clicked(self, event, lvl: int):
         """Permet de savoir si on a cliqué sur le bouton et passe en mode jeu"""
         if event.type == pygame.MOUSEBUTTONDOWN:
             pos_mouse = event.pos
             if self.x <= pos_mouse[0] <= (self.x + self.size_x) and  self.y <= pos_mouse[1] <= (self.y + self.size_y):
-                self.world.state = "jeu"
+                self.world.state = lvl
 

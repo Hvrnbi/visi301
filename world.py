@@ -21,8 +21,7 @@ class World:
         self.border_tiles_list = self.border_tiles(self.tiles_list)
         self.farmers = []
         self.farmers_have_to_move = False
-        self.state = "menu"
-        self.buttons_list = []
+        self.state = 0
 
     def draw(self):
         """Dessine les tuiles du monde"""

@@ -12,25 +12,43 @@ def create_farmer(world, display, player):
     farmer = Farmer(random_border_tile_example.x, random_border_tile_example.y, world, display, player)
     return farmer
 
-def farmers_control(world, player, display):
+def farmers_control(world, lvl, player, display):
     """Permet de controler l'apparition des fermiers, et de moduler leur nombre, ainsi que le moment ou ils apparraissent.
-       On peut maintenant créer des vagues de fermiers en fonction du nombre de poussins
-    if player.piou_piou_number in [0, 1, 2]:
+       On peut maintenant créer des vagues de fermiers en fonction du nombre de poussins"""
+    if lvl == 1:
+
         if world.egg == 4:
             world.farmers.append(create_farmer(world, display, player))
-    elif player.piou_piou_number in [3, 4, 5]:
-        if world.egg == 2:
-            world.farmers.append(create_farmer(world, display, player))
-    elif player.piou_piou_number > 5:
-        if world.egg == 2:
-            world.farmers.append(create_farmer(world, display, player))
-        if world.egg == 4:
-            world.farmers.append(create_farmer(world, display, player))
-        if world.egg == 9:
-            world.farmers.append(create_farmer(world, display, player))
-    """
-    if world.egg == 4:
-        world.farmers.append(create_farmer(world, display, player))
+    
+    elif lvl == 2:
+        
+        if (player.piou_piou_number + player.big_piou_piou_number) in [0, 1, 2, 3]:
+            if world.egg == 4:
+                world.farmers.append(create_farmer(world, display, player))
+        elif (player.piou_piou_number + player.big_piou_piou_number) > 3:
+            if world.egg == 2:
+                world.farmers.append(create_farmer(world, display, player))
+            if world.egg == 4:
+                world.farmers.append(create_farmer(world, display, player))
+
+    else:
+        if (player.piou_piou_number + player.big_piou_piou_number) in [0, 1, 2]:
+            if world.egg == 4:
+                world.farmers.append(create_farmer(world, display, player))
+        elif (player.piou_piou_number + player.big_piou_piou_number) in [3, 4, 5]:
+            if world.egg == 2:
+                world.farmers.append(create_farmer(world, display, player))
+            if world.egg == 4:
+                world.farmers.append(create_farmer(world, display, player))
+        elif (player.piou_piou_number + player.big_piou_piou_number) > 5:
+            if world.egg == 2:
+                world.farmers.append(create_farmer(world, display, player))
+            if world.egg == 3:
+                world.farmers.append(create_farmer(world, display, player))
+            if world.egg == 6:
+                world.farmers.append(create_farmer(world, display, player))
+
+
 
         
 class Farmer:
@@ -181,8 +199,7 @@ class Farmer:
         """Renvoie les coordonnées sur lesquelles le fermier doit aller pour se rapprocher le plus de sa destination, ou doit aller pour échapper au joueur"""
         distance = self.player_distance(self.player)
 
-        #self.fear_limit
-        if self.fear_time >= 2000:
+        if self.fear_time >= self.fear_limit:
             res = self.closest_neighbor(self.x, self.y, self.destination)
         else :
             if distance < 2 * self.world.tile_width:
