@@ -4,6 +4,7 @@ from variables import *
 from world import World
 from player import Player
 import math
+import random
 
 def create_farmer(world, display, player):
     """Crée un fermier sur une tuile au bord de la map"""
@@ -49,6 +50,7 @@ class Farmer:
         self.numero = len(world.farmers)
         self.color = FARMER_COLOR[self.numero % len(FARMER_COLOR)]
         self.fear_time = 0
+        self.fear_limit = random.randint(1,7)
 
     def draw(self):
         """Affiche le fermier"""
@@ -121,6 +123,10 @@ class Farmer:
             self.destination = self.origin
         elif self.is_at_origin():
             self.destination = self.world.pos_list[0]
+        elif self.world.egg == 0:
+            self.destination = self.origin
+            self.goal_done = True
+
         
 
     def way_to_follow(self) -> None:
@@ -175,8 +181,8 @@ class Farmer:
         """Renvoie les coordonnées sur lesquelles le fermier doit aller pour se rapprocher le plus de sa destination, ou doit aller pour échapper au joueur"""
         distance = self.player_distance(self.player)
 
-    
-        if self.fear_time >= 200:
+        #self.fear_limit
+        if self.fear_time >= 2000:
             res = self.closest_neighbor(self.x, self.y, self.destination)
         else :
             if distance < 2 * self.world.tile_width:
