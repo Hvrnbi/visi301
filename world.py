@@ -12,7 +12,8 @@ class World:
         self.gap = gap
         self.tile_width, self.tile_height = self.tile_size()
         self.pos_list = self.position_of_tiles((WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2))
-        self.tiles_list = self.create_tiles()
+        self.state = 0
+        self.tiles_list = self.create_tiles(1)
         self.left_border = min([tile["x"] for tile in self.pos_list])
         self.right_border = max([tile["x"] for tile in self.pos_list])
         self.top_border = min([tile["y"] for tile in self.pos_list])
@@ -21,7 +22,7 @@ class World:
         self.border_tiles_list = self.border_tiles(self.tiles_list)
         self.farmers = []
         self.farmers_have_to_move = False
-        self.state = 0
+        self.button_list = []
 
     def draw(self):
         """Dessine les tuiles du monde"""
@@ -29,20 +30,24 @@ class World:
             tile.draw()
 
 
-    def random_tile_type(self) -> str:
-        """Renvoie une chaine de caractère contenant 'green' ou 'seed' avec une probabilité respective de 90% et 10%"""
-        t_type = ["green"] * 15 + ["seed"]
+    def random_tile_type(self, lvl: int) -> str:
+        """Renvoie une chaine de caractère contenant 'green' ou 'seed' avec une probabilité qui change en fonction du niveau"""
+        if lvl == 1:
+            t_type = ["green"] * 15 + ["seed"]
+        elif lvl == 2:
+            t_type = ["green"] * 25 + ["seed"]
+        elif lvl == 3:
+            t_type = ["green"] * 35 + ["seed"]
         return choice(t_type)
 
-    
-    def create_tiles(self):
-        """Renvoie une liste avec toutes les tuiles du monde, générées en partie aléatoirement"""
+    def create_tiles(self, lvl: int):
+        """Renvoie une liste avec toutes les tuiles du monde, générées en partie aléatoirement en fonction de la difficulté du niveau"""
         res = []
         # Tuile centrale
         res.append(Tile(self.pos_list[0]["x"], self.pos_list[0]["y"], self.tile_width, self.tile_height, "nest", self.display))
         # Toutes les autres
         for pos in self.pos_list[1:]:
-            res.append(Tile(pos["x"], pos["y"], self.tile_width, self.tile_height, self.random_tile_type(), self.display))
+            res.append(Tile(pos["x"], pos["y"], self.tile_width, self.tile_height, self.random_tile_type(lvl), self.display))
         return res
 
 
