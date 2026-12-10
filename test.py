@@ -35,3 +35,5 @@ while True:
     text = font.render(msg, True, (0, 255, 0))
     screen.blit(text, (64, 128))
     pygame.display.flip()
+
+    

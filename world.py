@@ -23,6 +23,8 @@ class World:
         self.farmers = []
         self.farmers_have_to_move = False
         self.button_list = []
+        self.win = False
+        self.stolen_eggs = 0
 
     def draw(self):
         """Dessine les tuiles du monde"""
@@ -208,3 +210,19 @@ class World:
         """Renvoie une tuile aléatoire du bord de la map"""
         res = choice(border_tiles_list)
         return res
+
+
+    def find_tile(self, x: int, y: int) -> tuple:
+        """Renvoie les coordonnées de la tuile qui correspond aux coordonnées données"""
+        found = False
+        i = 0
+        while not found and i < len(self.pos_list):
+            if x - 8 < self.pos_list[i]["x"] < x + 8 and y - 8 < self.pos_list[i]["y"] < y + 8 :
+                found = True
+            else:
+                i += 1
+        if found:
+            return (self.tiles_list[i].x, self.tiles_list[i].y)
+        else:
+            print("Aucune tuile trouvée")
+

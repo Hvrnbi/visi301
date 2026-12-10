@@ -31,8 +31,8 @@ def main():
     ### Création du menu
 
     # Création du texte
-    titres_font = pygame.font.Font(None, 80)
-    font = pygame.font.Font(None, 40)
+    titres_font = pygame.font.Font(None, WINDOW_WIDTH // 24)
+    font = pygame.font.Font(None, WINDOW_WIDTH // 48)
     titre = titres_font.render("The Chick Parade", True, (255,  255, 255))
     titre_rectangle = titre.get_rect()
     titre_rectangle.center = (WINDOW_WIDTH//2, WINDOW_HEIGHT//4)
@@ -68,7 +68,7 @@ def main():
     line5_rectangle = line5.get_rect()
     line5_rectangle.center = (WINDOW_WIDTH//2, WINDOW_HEIGHT*0.55)
 
-    line6 = font.render("Au bout de ... oeufs volés, vous perdrez la partie... ", True, (255,  255, 255))
+    line6 = font.render("Au bout de 3 oeufs volés, vous perdrez la partie :( ", True, (255,  255, 255))
     line6_rectangle = line6.get_rect()
     line6_rectangle.center = (WINDOW_WIDTH//2, WINDOW_HEIGHT*0.60)
 
@@ -189,6 +189,16 @@ def main():
             display.blit(line6, line6_rectangle)
             display.blit(line7, line7_rectangle)
             display.blit(line8, line8_rectangle)
+
+        elif lvl == 5:
+            image = pygame.transform.scale(WIN_PICTURE, (WINDOW_WIDTH, WINDOW_HEIGHT))      
+            display.blit(image, (0, 0))
+            world.button_list[0].draw(display)
+
+        elif lvl == 6:
+            image = pygame.transform.scale(LOOSE_PICTURE, (WINDOW_WIDTH, WINDOW_HEIGHT))      
+            display.blit(image, (0, 0))
+            world.button_list[0].draw(display)
     #___________________________________________________________________________________________________________________________________________________________________
     #___________________________________________________________________________________________________________________________________________________________________
     #___________________________________________________________________________________________________________________________________________________________________
@@ -221,6 +231,10 @@ def main():
                 control_levels(3)
             elif world.state == (4):
                 control_levels(4)
+            elif world.state == (5):
+                control_levels(5)
+            elif world.state == (6):
+                control_levels(6)
 
 
             # Fermeture du jeup
@@ -249,6 +263,12 @@ def main():
         elif world.state == 4:
             control_tick_actions(4)
 
+        elif world.state == 5:
+            control_tick_actions(5)
+        
+        elif world.state == 6:
+            control_tick_actions(6)
+
         pygame.display.update()
         clock.tick(FPS)
 
@@ -261,7 +281,4 @@ def main():
 main()
 
 
-# TODO Condition de défaite : bloqué, vérifier si dans les derniers mouvements le joueur bouge et si ce n'est pas le cas, si il a essayé toutes les touches
 # TODO Améliorer les collisions joueur fermier quand le fermier vérifie si le joueur est sur les tuiles devant lui dans des résolutions bizarres -> si possible trouver un moyen de find la next tuile précisément
-# TODO Condition de victoire : encercler le fermier de poussins costauds -> vérifier si dans toutes les cases autour de lui (on les connait) il n'y a que des poussins costauds
-# TODO gérer trous où on peut pas passer pousins

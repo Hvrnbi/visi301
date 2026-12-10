@@ -118,11 +118,15 @@ class Farmer:
     def is_at_nest(self) -> bool:
         """Renvoie True si le fermier est au nid False sinon. Met automatiquement a jour "self.goal_done" """
         res = False
-        if self.find_current_tile() == self.world.tiles_list[0]:
+        if self.find_current_tile() == self.world.tiles_list[0] and self.world.tiles_list[0].tiletype != "nest":
             res = True
             self.goal_done = True
             self.world.egg = 0
             self.world.tiles_list[0].tiletype = "nest"
+            
+            self.world.stolen_eggs += 1
+            if self.world.stolen_eggs == 3:
+                self.world.state = 6
         return res
 
     def is_at_origin(self) -> bool:
@@ -160,7 +164,8 @@ class Farmer:
     def action(self) -> None:
         if self.alive:
             self.change_destination()
-            self.x, self.y = self.next_tuile()
+            if not self.collision():
+                self.x, self.y = self.next_tuile()
             self.neighbors_list = self.neighbors(self.x, self.y, self.world)
             self.find_current_tile()
             self.disappear()
@@ -169,12 +174,16 @@ class Farmer:
                 self.destination = self.origin
                 self.goal_done = True
 
+            if self.is_surrounded():
+                self.world.win = True
+                self.world.state = 5
+
     def collision(self) -> bool:
         """Renvoie True si le fermier va se faire picorer les jambes, False sinon"""            
-        if self.player.piou_piou_number == 0:
+        if self.player.big_piou_piou_number == 0:
             return (self.player.x, self.player.y) in [(self.x, self.y), self.next_tuile()]
         else:
-            return (self.x, self.y) in self.player.pos_history[-(self.player.piou_piou_number + 1):] or self.next_tuile() in self.player.pos_history[-(self.player.piou_piou_number + 1):]
+            return (self.x, self.y) in self.player.pos_history[-(self.player.big_piou_piou_number + 1):] or self.next_tuile() in self.player.pos_history[-(self.player.big_piou_piou_number + 1):]
 
     def closest_neighbor(self, x: int, y: int, destination: dict) -> tuple:
         """Renvoie la tuile voisine qui est la plus proche de la destination"""
@@ -312,3 +321,17 @@ class Farmer:
             if abs(x - tile["x"]) < 8 and abs(y - tile["y"]) < 8:
                 res = True
         return res
+
+
+    def is_surrounded(self) -> bool:
+        """Renvoie True si toutes les cases voisines sont occupées par de poussins costauds ou par la poule"""
+        res = True
+        n = self.neighbors_list
+
+        for t in n:
+            t = self.world.find_tile(t[0], t[1])
+            if not t in self.player.pos_history[-(self.player.big_piou_piou_number + 1):]:
+                res = False
+                break
+        return res
+    

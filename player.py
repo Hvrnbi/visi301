@@ -19,6 +19,8 @@ class Player:
         self.pos_history = [(self.x, self.y)]
         self.piou_piou_number = 0
         self.big_piou_piou_number = 0
+        self.moves = []
+        self.fake_move_number_in_a_row = 0
 
     def draw(self):
         """Affiche le joueur"""
@@ -52,12 +54,12 @@ class Player:
                     if (self.x, self.y) in self.pos_history[-self.piou_piou_number:]:
                         really_move = False
                         self.y += self.world.gap + self.world.tile_height
-                if really_move:
-                    self.next_move = "up"
-                    if self.picture == PLAYER_LD:
-                        self.picture = PLAYER_LU
-                    elif self.picture == PLAYER_RD:
-                        self.picture = PLAYER_RU
+
+                self.next_move = "up"
+                if self.picture == PLAYER_LD:
+                    self.picture = PLAYER_LU
+                elif self.picture == PLAYER_RD:
+                    self.picture = PLAYER_RU
             else:
                 really_move = False
 
@@ -72,12 +74,12 @@ class Player:
                     if (self.x, self.y) in self.pos_history[-self.piou_piou_number:]:
                         really_move = False
                         self.y -= self.world.gap + self.world.tile_height
-                if really_move:
-                    self.next_move = "down"
-                    if self.picture == PLAYER_LU:
-                        self.picture = PLAYER_LD
-                    elif self.picture == PLAYER_RU:
-                        self.picture = PLAYER_RD
+                
+                self.next_move = "down"
+                if self.picture == PLAYER_LU:
+                    self.picture = PLAYER_LD
+                elif self.picture == PLAYER_RU:
+                    self.picture = PLAYER_RD
             else:
                 really_move = False
 
@@ -96,9 +98,9 @@ class Player:
                                 really_move = False
                                 self.x += self.world.gap + 3 * self.world.tile_width // 4
                                 self.y += self.world.gap // 2 + self.world.tile_height // 2
-                        if really_move:
-                            self.next_move = "down"
-                            self.picture = PLAYER_LD
+                        
+                        self.next_move = "down"
+                        self.picture = PLAYER_LD
                         
                     else:
                         self.next_move = "down"
@@ -118,9 +120,9 @@ class Player:
                                 really_move = False
                                 self.x += self.world.gap + 3 * self.world.tile_width // 4
                                 self.y -= self.world.gap // 2 + self.world.tile_height // 2
-                        if really_move:
-                            self.next_move = "up"
-                            self.picture = PLAYER_LU
+
+                        self.next_move = "up"
+                        self.picture = PLAYER_LU
                         
                     else:
                         self.next_move = "up"
@@ -144,9 +146,9 @@ class Player:
                                 really_move = False
                                 self.x -= self.world.gap + 3 * self.world.tile_width // 4
                                 self.y += self.world.gap // 2 + self.world.tile_height // 2
-                        if really_move:
-                            self.next_move = "down"
-                            self.picture = PLAYER_RD
+
+                        self.next_move = "down"
+                        self.picture = PLAYER_RD
                         
                     else:
                         self.next_move = "down"
@@ -166,9 +168,9 @@ class Player:
                                 really_move = False
                                 self.x -= self.world.gap + 3 * self.world.tile_width // 4
                                 self.y -= self.world.gap // 2 + self.world.tile_height // 2
-                        if really_move:
-                            self.next_move = "up"
-                            self.picture = PLAYER_RU
+
+                        self.next_move = "up"
+                        self.picture = PLAYER_RU
                         
                     else:
                         self.next_move = "up"
@@ -184,6 +186,12 @@ class Player:
             self.handle_egg()
             self.pos_history.append((self.x, self.y))
             self.world.farmers_have_to_move = True
+            self.fake_move_number_in_a_row = 0
+        
+        else:
+            self.fake_move_number_in_a_row += 1
+
+        self.moves.append((direction, self.next_move))
 
 
     def find_current_tile(self):
@@ -210,6 +218,7 @@ class Player:
             if MODE_CHEAT and self.piou_piou_number < 6:
                 self.piou_piou_number += 1
                 self.big_piou_piou_number += 1
+
             if tile.tiletype == "seed":
                 self.moving = False
                 self.seed()
@@ -219,6 +228,9 @@ class Player:
             self.actions_till_next_farmer -= 1
             self.last_tile = tile
             self.moving = True
+
+        if self.is_stuck():
+            self.world.state = 6
 
     
     def seed(self):
@@ -258,4 +270,14 @@ class Player:
             self.world.egg += 1
 
 
+    def is_stuck(self):
+        """Renvoie True si le joueur a testé tous les mouvements possibles sans parvenir à bouger"""
+        count = 0
+        if self.fake_move_number_in_a_row > 0:
+            for m in [("up", "up"), ("down", "down"), ("left", "up"), ("left", "down"), ("right", "up"), ("right", "down")]:
+                if m in self.moves[- self.fake_move_number_in_a_row :]:
+                    count += 1
+
+        return count == 6
+        
 

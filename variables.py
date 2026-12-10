@@ -47,6 +47,9 @@ PIOU_PIOU_COSTAUD = image.load(path.join("images/big-piou-piou.png"))
 FARMER = image.load(path.join("images/farmer.png"))
 
 BACKGROUND_MENU = image.load(path.join("images/BACKGROUND.png"))
+WIN_PICTURE = image.load(path.join("images/win.png"))
+LOOSE_PICTURE = image.load(path.join("images/loose.png"))
+
 # tuile de base pour le personnage
 ORIGIN = 0
 
