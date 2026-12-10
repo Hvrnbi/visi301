@@ -73,7 +73,7 @@ class Farmer:
     def draw(self):
         """Affiche le fermier"""
         if self.alive :
-            image = pygame.transform.scale(FARMER, (self.world.tile_width, self.world.tile_height))
+            image = pygame.transform.scale(FARMER, (self.world.tile_width + 2 * GAP, self.world.tile_height + 2 * GAP))
             self.display.blit(image, (self.x - self.world.tile_width // 2, self.y - self.world.tile_height // 2))  
             self.tuile_traversees += 1
 
